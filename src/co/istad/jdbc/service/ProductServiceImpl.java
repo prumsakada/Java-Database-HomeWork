@@ -11,6 +11,45 @@ public class ProductServiceImpl implements ProductService{
 
     private final ProductDao productDao;
 
+    @Override
+    public void deleteByCode(String code) {
+        try{
+            if (!productDao.existByCode(code))
+                throw new RuntimeException("Product code do not exist...!");
+            int affactedRow = productDao.deleteByCode(code);
+            if (affactedRow < 1)
+                throw new RuntimeException("Delete Operation failed...");
+
+        } catch (SQLException e) {
+            System.out.println("SQL error : "+e.getMessage());
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    @Override
+    public void updateByCode(String code, Product product) {
+        try {
+            Product foundProduct = productDao.findByCode(code)
+                    .orElseThrow(()-> new RuntimeException("Product code not found...!"));
+
+            if (!product.getName().isBlank())
+                foundProduct.setName(product.getName());
+            if (product.getPrice() != null)
+                foundProduct.setPrice(product.getPrice());
+            if (product.getQty() != null)
+                foundProduct.setQty(product.getQty());
+
+            int affactedRow = productDao.updateByCode(code,foundProduct);
+            if (affactedRow < 1)
+                throw  new RuntimeException("Update operation failed...");
+
+        } catch (SQLException e) {
+            System.out.println("SQL error: "+e.getMessage());
+            throw new RuntimeException(e.getMessage());
+        }
+
+    }
+
     public ProductServiceImpl(){
         productDao = new ProductDaoImpl();
     }
